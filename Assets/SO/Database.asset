@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f19738162f44eb64d8d3c353e82e3522, type: 3}
+  m_Name: Database
+  m_EditorClassIdentifier: Assembly-CSharp::ObjectsDatabaseSO
+  objectsData:
+  - <Name>k__BackingField: Cone
+    <ID>k__BackingField: 0
+    <Size>k__BackingField: {x: 1, y: 1}
+    <Prefab>k__BackingField: {fileID: 6110812961805379389, guid: 58ad56b6f1eeace42ae560643da86cec,
+      type: 3}
+  - <Name>k__BackingField: Fence
+    <ID>k__BackingField: 1
+    <Size>k__BackingField: {x: 1, y: 1}
+    <Prefab>k__BackingField: {fileID: 6611836234318247355, guid: de7d81fb5d261c64b84407a5881aa52b,
+      type: 3}
+  - <Name>k__BackingField: Trash
+    <ID>k__BackingField: 2
+    <Size>k__BackingField: {x: 1, y: 1}
+    <Prefab>k__BackingField: {fileID: 3275423360328993438, guid: 11d399a897be00546a6ec7e5947610af,
+      type: 3}
+  - <Name>k__BackingField: TrashBig
+    <ID>k__BackingField: 3
+    <Size>k__BackingField: {x: 3, y: 1}
+    <Prefab>k__BackingField: {fileID: 3146435046023200020, guid: c70bba5541956e7418ae661b43c232e4,
+      type: 3}
