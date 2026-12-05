@@ -11,7 +11,7 @@ public abstract class UsarServico : GoapAction
         public int cansaco;
     }
 
-    [Header("Recuperação por espécie")]
+    [Header("Recuperaï¿½ï¿½o por espï¿½cie")]
     public Recuperacao planta = new Recuperacao();
     public Recuperacao fogo = new Recuperacao();
     public Recuperacao geleia = new Recuperacao();
@@ -29,13 +29,13 @@ public abstract class UsarServico : GoapAction
     {
         switch (alien.especie)
         {
-            case Alien.Especie.Planta:
+            case Especie.Planta:
                 return planta;
 
-            case Alien.Especie.Fogo:
+            case Especie.Fogo:
                 return fogo;
 
-            case Alien.Especie.Geleia:
+            case Especie.Geleia:
                 return geleia;
 
             default:
@@ -105,26 +105,16 @@ public abstract class UsarServico : GoapAction
         if (alien == null || servicoReservado == null)
             return false;
 
+        Servico servico = servicoReservado;
+
         try
         {
-            alien.RegistrarServicoUtilizado(servicoReservado);
-
-            Recuperacao valores = ObterRecuperacao();
-
-            if (valores == null)
-                return false;
-
-            alien.AplicarRecuperacao(
-                valores.biologia,
-                valores.felicidade,
-                valores.cansaco
-            );
-
-            return true;
+            return servico.Use(alien);
         }
         finally
         {
-            servicoReservado.Liberar(alien);
+            servico.Liberar(alien);
+
             servicoReservado = null;
             target = null;
         }
@@ -140,4 +130,14 @@ public abstract class UsarServico : GoapAction
     }
 
     protected abstract Servico.TipoServico TipoDoServico();
+    public void CancelarReserva()
+    {
+        if (servicoReservado != null && alien != null)
+        {
+            servicoReservado.Liberar(alien);
+            servicoReservado = null;
+        }
+
+        target = null;
+    }
 }

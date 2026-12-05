@@ -1,0 +1,381 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &7380047464392810574
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1770481310488088271}
+  - component: {fileID: 2762971873923181906}
+  - component: {fileID: 4978244796537045791}
+  - component: {fileID: 6402723098417381448}
+  - component: {fileID: 5980797761331224932}
+  - component: {fileID: 6167415262156967035}
+  - component: {fileID: 8654856299303986644}
+  - component: {fileID: 834878489720832781}
+  - component: {fileID: 3742020849549504444}
+  m_Layer: 0
+  m_Name: Alien Geleia
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1770481310488088271
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7380047464392810574}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -1.79, y: 1, z: 0}
+  m_LocalScale: {x: 0.75, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 627139701849337049}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!136 &2762971873923181906
+CapsuleCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7380047464392810574}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 2
+  m_Radius: 0.25
+  m_Height: 2
+  m_Direction: 1
+  m_Center: {x: 0, y: 0, z: 0}
+--- !u!195 &4978244796537045791
+NavMeshAgent:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7380047464392810574}
+  m_Enabled: 1
+  m_AgentTypeID: 0
+  m_Radius: 0.5
+  m_Speed: 3.5
+  m_Acceleration: 8
+  avoidancePriority: 50
+  m_AngularSpeed: 120
+  m_StoppingDistance: 1
+  m_AutoTraverseOffMeshLink: 1
+  m_AutoBraking: 1
+  m_AutoRepath: 1
+  m_Height: 2
+  m_BaseOffset: 1
+  m_WalkableMask: 4294967295
+  m_ObstacleAvoidanceType: 4
+--- !u!114 &6402723098417381448
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7380047464392810574}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cecca8adaddc79940941769156ec5748, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Alien
+  actions: []
+  currentAction: {fileID: 0}
+  especie: 2
+  biologia: 50
+  felicidade: 50
+  cansaco: 50
+--- !u!114 &5980797761331224932
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7380047464392810574}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c70db0a34df1ada4c809db15aaeae63c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UsarMaquinaVendas
+  actionName: Action
+  cost: 1
+  duration: 1
+  targetTag: 
+  performAction: 0
+  target: {fileID: 0}
+  agent: {fileID: 0}
+  preconditions: []
+  effects:
+  - key: Biologia
+    value: 2
+  - key: Felicidade
+    value: 5
+  - key: Cansaco
+    value: 5
+  planta:
+    biologia: 0
+    felicidade: 0
+    cansaco: 0
+  fogo:
+    biologia: 0
+    felicidade: 0
+    cansaco: 0
+  geleia:
+    biologia: 2
+    felicidade: 5
+    cansaco: 5
+--- !u!114 &6167415262156967035
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7380047464392810574}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7c016dc422eff67468f53f5e7308d3ac, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UsarBanco
+  actionName: Action
+  cost: 1
+  duration: 1
+  targetTag: 
+  performAction: 0
+  target: {fileID: 0}
+  agent: {fileID: 0}
+  preconditions: []
+  effects:
+  - key: Biologia
+    value: 0
+  - key: Felicidade
+    value: 5
+  - key: Cansaco
+    value: 10
+  planta:
+    biologia: 0
+    felicidade: 0
+    cansaco: 0
+  fogo:
+    biologia: 0
+    felicidade: 0
+    cansaco: 0
+  geleia:
+    biologia: 0
+    felicidade: 5
+    cansaco: 10
+--- !u!114 &8654856299303986644
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7380047464392810574}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c74ff9dc3da06f94e8ce51b000d2248e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UsarBanheiraSlime
+  actionName: Action
+  cost: 1
+  duration: 1
+  targetTag: 
+  performAction: 0
+  target: {fileID: 0}
+  agent: {fileID: 0}
+  preconditions: []
+  effects:
+  - key: Biologia
+    value: 50
+  - key: Felicidade
+    value: 30
+  - key: Cansaco
+    value: 15
+  planta:
+    biologia: 0
+    felicidade: 0
+    cansaco: 0
+  fogo:
+    biologia: 0
+    felicidade: 0
+    cansaco: 0
+  geleia:
+    biologia: 50
+    felicidade: 30
+    cansaco: 15
+--- !u!114 &834878489720832781
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7380047464392810574}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 233a0c6fcc56a314e8a90cae1c62f286, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UsarMaquinaEngrenagens
+  actionName: Action
+  cost: 1
+  duration: 1
+  targetTag: 
+  performAction: 0
+  target: {fileID: 0}
+  agent: {fileID: 0}
+  preconditions: []
+  effects:
+  - key: Biologia
+    value: 0
+  - key: Felicidade
+    value: 15
+  - key: Cansaco
+    value: 10
+  planta:
+    biologia: 0
+    felicidade: 0
+    cansaco: 0
+  fogo:
+    biologia: 0
+    felicidade: 0
+    cansaco: 0
+  geleia:
+    biologia: 0
+    felicidade: 15
+    cansaco: 10
+--- !u!114 &3742020849549504444
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7380047464392810574}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f19e848f5b02fd54fb093eea2fcf961c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::IrParaEmbarque
+  actionName: Action
+  cost: 1
+  duration: 1
+  targetTag: 
+  performAction: 0
+  target: {fileID: 0}
+  agent: {fileID: 0}
+  preconditions: []
+  effects: []
+--- !u!1001 &1098514650170608434
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 1770481310488088271}
+    m_Modifications:
+    - target: {fileID: -8679921383154817045, guid: c957a37724ca8b244a0dd0f94d3836ea,
+        type: 3}
+      propertyPath: m_LocalScale.x
+      value: 0.55
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: c957a37724ca8b244a0dd0f94d3836ea,
+        type: 3}
+      propertyPath: m_LocalScale.y
+      value: 0.55
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: c957a37724ca8b244a0dd0f94d3836ea,
+        type: 3}
+      propertyPath: m_LocalScale.z
+      value: 0.55
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: c957a37724ca8b244a0dd0f94d3836ea,
+        type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: c957a37724ca8b244a0dd0f94d3836ea,
+        type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -0.52
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: c957a37724ca8b244a0dd0f94d3836ea,
+        type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: c957a37724ca8b244a0dd0f94d3836ea,
+        type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: c957a37724ca8b244a0dd0f94d3836ea,
+        type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: c957a37724ca8b244a0dd0f94d3836ea,
+        type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: c957a37724ca8b244a0dd0f94d3836ea,
+        type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: c957a37724ca8b244a0dd0f94d3836ea,
+        type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: c957a37724ca8b244a0dd0f94d3836ea,
+        type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: c957a37724ca8b244a0dd0f94d3836ea,
+        type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: c957a37724ca8b244a0dd0f94d3836ea,
+        type: 3}
+      propertyPath: m_ConstrainProportionsScale
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: -5475248288655690752, guid: c957a37724ca8b244a0dd0f94d3836ea,
+        type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 7cd0db8b7cab9874c8d3dcd02fb6f49f, type: 2}
+    - target: {fileID: 919132149155446097, guid: c957a37724ca8b244a0dd0f94d3836ea,
+        type: 3}
+      propertyPath: m_Name
+      value: alienFBX
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: c957a37724ca8b244a0dd0f94d3836ea, type: 3}
+--- !u!4 &627139701849337049 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: c957a37724ca8b244a0dd0f94d3836ea,
+    type: 3}
+  m_PrefabInstance: {fileID: 1098514650170608434}
+  m_PrefabAsset: {fileID: 0}

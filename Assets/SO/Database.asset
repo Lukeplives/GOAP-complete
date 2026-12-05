@@ -30,12 +30,12 @@ MonoBehaviour:
       type: 3}
   - <Name>k__BackingField: Engrenagem
     <ID>k__BackingField: 3
-    <Size>k__BackingField: {x: 2, y: 3}
+    <Size>k__BackingField: {x: 3, y: 2}
     <Prefab>k__BackingField: {fileID: 3146435046023200020, guid: c70bba5541956e7418ae661b43c232e4,
       type: 3}
   - <Name>k__BackingField: Maquina de venda
     <ID>k__BackingField: 4
-    <Size>k__BackingField: {x: 2, y: 3}
+    <Size>k__BackingField: {x: 2, y: 1}
     <Prefab>k__BackingField: {fileID: 3146435046023200020, guid: ba92ae379e2e9f14397b8c48284f3176,
       type: 3}
   - <Name>k__BackingField: Chuveiro

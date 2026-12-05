@@ -4,14 +4,9 @@ using UnityEngine;
 
 public class Alien : GoapAgent
 {
-    public enum Especie
-    {
-        Planta,
-        Fogo,
-        Geleia
-    }
 
-    [Header("Identificação")]
+
+    [Header("Identificaï¿½ï¿½o")]
     public Especie especie;
 
     [Header("Atributos")]
@@ -21,8 +16,16 @@ public class Alien : GoapAgent
 
     public const int VALOR_MAXIMO = 100;
 
-    // Histórico individual de serviços utilizados.
+    // Histï¿½rico individual de serviï¿½os utilizados.
     private HashSet<int> servicosUtilizados = new HashSet<int>();
+
+    [Header("Embarque")]
+    public Transform DestinoEmbarque { get; private set; }
+
+    public bool EmbarqueSolicitado { get; private set; }
+
+    public bool EmbarqueConcluido { get; private set; }
+    public bool EstaIndoParaEmbarque { get; private set; }
 
     protected override void Start()
     {
@@ -36,7 +39,7 @@ public class Alien : GoapAgent
             $"Alien: {especie} | " +
             $"Biologia: {personalStates.GetStates()["Biologia"]} | " +
             $"Felicidade: {personalStates.GetStates()["Felicidade"]} | " +
-            $"Cansaço: {personalStates.GetStates()["Cansaco"]}"
+            $"Cansaï¿½o: {personalStates.GetStates()["Cansaco"]}"
         );
 
         SubGoal objetivo = new SubGoal("Biologia", 100, true);
@@ -47,7 +50,7 @@ public class Alien : GoapAgent
         goals.Add(objetivo, 1);
     }
 
-    // Procura um serviço disponível do tipo desejado.
+    // Procura um serviï¿½o disponï¿½vel do tipo desejado.
     public Servico EncontrarServicoDisponivel(Servico.TipoServico tipo)
     {
         Servico[] servicos = FindObjectsByType<Servico>(
@@ -68,7 +71,7 @@ public class Alien : GoapAgent
         return null;
     }
 
-    // Conta quantos serviços daquele tipo ainda estão disponíveis.
+    // Conta quantos serviï¿½os daquele tipo ainda estï¿½o disponï¿½veis.
     public int ContarServicosDisponiveis(Servico.TipoServico tipo)
     {
         Servico[] servicos = FindObjectsByType<Servico>(
@@ -91,7 +94,7 @@ public class Alien : GoapAgent
         return quantidade;
     }
 
-    // Registra o serviço como utilizado por este alien.
+    // Registra o serviï¿½o como utilizado por este alien.
     public void RegistrarServicoUtilizado(Servico servico)
     {
         if (servico != null)
@@ -114,7 +117,76 @@ public class Alien : GoapAgent
             $"{gameObject.name} | " +
             $"Biologia: {this.biologia} | " +
             $"Felicidade: {this.felicidade} | " +
-            $"Cansaço: {this.cansaco}"
+            $"Cansaï¿½o: {this.cansaco}"
         );
     }
+
+    public bool JaUtilizouServico(Servico servico)
+    {
+        return servicosUtilizados.Contains(servico.GetInstanceID());
+    }
+
+    public Servico.TipoServico? ObterServicoGenericoPreferido()
+    {
+        switch (especie)
+        {
+            case Especie.Planta:
+                return Servico.TipoServico.MaquinaVendas;
+
+            case Especie.Geleia:
+                return Servico.TipoServico.MaquinaEngrenagens;
+
+            case Especie.Fogo:
+                return Servico.TipoServico.Banco; // PreferÃªncia ainda nÃ£o definida
+        }
+
+        return null;
+    }
+    public void IniciarEmbarque(Transform destino)
+    {
+        DestinoEmbarque = destino;
+        EmbarqueSolicitado = true;
+
+        Debug.Log($"{gameObject.name} recebeu ordem de embarque!");
+    }
+
+    public void ConfirmarEmbarque()
+    {
+        EmbarqueConcluido = true;
+
+        Debug.Log($"{gameObject.name} chegou ao embarque!");
+    }
+
+    public void IrParaEmbarque(Transform destino)
+    {
+        if (EstaIndoParaEmbarque)
+            return;
+
+        IrParaEmbarque acao = GetComponent<IrParaEmbarque>();
+
+        if (acao == null)
+            return;
+
+        acao.DefinirDestino(destino);
+
+        GoapAgent agente = GetComponent<GoapAgent>();
+
+        if (agente.IniciarAcaoForcada(acao))
+        {
+            EstaIndoParaEmbarque = true;
+        }
+    }
+
+    private void IniciarEmbarqueGOAP(GoapAction acao)
+    {
+        GetComponent<GoapAgent>().IniciarAcaoForcada(acao);
+    }
+
 }
+
+    public enum Especie
+    {
+        Planta,
+        Fogo,
+        Geleia
+    }
