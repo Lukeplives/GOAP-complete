@@ -1,135 +1,152 @@
+
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
 public class GoapPlanner
 {
-    public Queue<GoapAction> ActionPlan(List<GoapAction> actions, Dictionary<string, int> goal, WorldStates worldStates)
+    public Queue<GoapAction> ActionPlan(
+        List<GoapAction> actions,
+        Dictionary<string, int> goal,
+        WorldStates worldStates)
     {
-        // Implementação do algoritmo de planejamento (GOAP) para gerar uma sequência de ações
-        // que levam ao objetivo especificado, considerando os estados do mundo.
-        // Retorna uma fila de ações a serem executadas para alcançar o objetivo.
         List<GoapAction> usableActions = new List<GoapAction>();
-        foreach (GoapAction a in actions)
+
+        foreach (GoapAction action in actions)
         {
-            if (a.ActionIsAchievable())
+            if (action.ActionIsAchievable())
             {
-                usableActions.Add(a);
+                usableActions.Add(action);
             }
         }
 
-        List<GoapNode> leaves = new List<GoapNode>();
-        // Cria o nó inicial com os estados do mundo e os estados do agente.
-        GoapNode start = new GoapNode(null, 0, GoapWorld.Instance.GetWorldStates().GetStates(), worldStates.GetStates(), null);
-        bool success = BuildGraph(start, leaves, usableActions, goal);
-        if(!success)
+        Dictionary<string, int> currentState =
+            new Dictionary<string, int>(
+                GoapWorld.Instance.GetWorldStates().GetStates()
+            );
+
+        // Adiciona os atributos atuais do alien.
+        foreach (KeyValuePair<string, int> state in worldStates.GetStates())
         {
-            Debug.Log("Não foi possível encontrar um plano para o objetivo.");
+            currentState[state.Key] = state.Value;
+        }
+
+        // Guarda quantas utilizações cada ação possui disponíveis.
+        Dictionary<GoapAction, int> usosDisponiveis =
+            new Dictionary<GoapAction, int>();
+
+        foreach (GoapAction action in usableActions)
+        {
+            if (action is UsarServico usarServico)
+            {
+                usosDisponiveis[action] =
+                    usarServico.ContarServicosDisponiveis();
+            }
+        }
+
+        Queue<GoapAction> queue = new Queue<GoapAction>();
+
+        bool encontrouAcao = true;
+
+        // Continua enquanto existir alguma ação útil.
+        while (encontrouAcao)
+        {
+            encontrouAcao = false;
+
+            GoapAction melhorAcao = null;
+            Dictionary<string, int> melhorEstado = null;
+
+            int melhorRecuperacao = 0;
+
+            foreach (GoapAction action in usableActions)
+            {
+                // Verifica quantas utilizações ainda existem.
+                if (action is UsarServico)
+                {
+                    if (!usosDisponiveis.ContainsKey(action) ||
+                        usosDisponiveis[action] <= 0)
+                    {
+                        continue;
+                    }
+                }
+
+                if (!action.ActionIsAchievableGiven(currentState))
+                    continue;
+
+                Dictionary<string, int> novoEstado =
+                    new Dictionary<string, int>(currentState);
+
+                int recuperacaoTotal = 0;
+
+                foreach (KeyValuePair<string, int> effect in action.effectsDict)
+                {
+                    int valorAtual = novoEstado.ContainsKey(effect.Key)
+                        ? novoEstado[effect.Key]
+                        : 0;
+
+                    int novoValor;
+
+                    if (effect.Key == "Biologia" ||
+                        effect.Key == "Felicidade" ||
+                        effect.Key == "Cansaco")
+                    {
+                        novoValor = Mathf.Min(
+                            valorAtual + effect.Value,
+                            Alien.VALOR_MAXIMO
+                        );
+
+                        recuperacaoTotal += novoValor - valorAtual;
+                    }
+                    else
+                    {
+                        novoValor = effect.Value;
+                    }
+
+                    novoEstado[effect.Key] = novoValor;
+                }
+
+                // Ignora ações que não recuperam nenhum atributo.
+                if (recuperacaoTotal <= 0)
+                    continue;
+
+                // Escolhe a ação que mais recupera atributos neste momento.
+                if (recuperacaoTotal > melhorRecuperacao)
+                {
+                    melhorRecuperacao = recuperacaoTotal;
+                    melhorAcao = action;
+                    melhorEstado = novoEstado;
+                }
+            }
+
+            // Se nenhuma ação consegue melhorar os atributos, encerra o plano.
+            if (melhorAcao != null)
+            {
+                queue.Enqueue(melhorAcao);
+
+                currentState = melhorEstado;
+
+                if (melhorAcao is UsarServico)
+                {
+                    usosDisponiveis[melhorAcao]--;
+                }
+
+                encontrouAcao = true;
+            }
+        }
+
+        if (queue.Count == 0)
+        {
+            Debug.Log("Nenhum serviço disponível consegue melhorar os atributos.");
             return null;
         }
 
-        // Encontra o nó folha com o menor custo (caminho mais barato) entre os nós folhas encontrados.
-        GoapNode cheapest = null;
-        foreach(GoapNode leaf in leaves)
-        {
-            if(cheapest == null)
-            {
-                cheapest = leaf;
-            }
-            else if(leaf.cost < cheapest.cost)                            
-            {
-                cheapest = leaf;
-            }            
-        }
-
-        // Constrói a sequência de ações a partir do nó folha mais barato até o nó raiz, 
-        // adicionando as ações à fila de execução.
-        List<GoapAction> result = new List<GoapAction>();
-        GoapNode n = cheapest;
-        while(n != null)
-        {
-            if(n.action != null)
-            {
-                // Adiciona ao final, mais eficiente
-                result.Add(n.action);
-            }
-            n = n.parent;
-        }
-        // Inverte a lista de ações para que a primeira ação seja a primeira a ser executada.
-        Queue<GoapAction> queue = new Queue<GoapAction>(result.AsEnumerable().Reverse());
-
-        // Debug para exibir a sequência de ações planejadas no console.
         Debug.Log("Plano encontrado:");
-        foreach(GoapAction a in queue)
+
+        foreach (GoapAction action in queue)
         {
-            Debug.Log("Fila - " + a.actionName);
+            Debug.Log("Fila - " + action.actionName);
         }
+
         return queue;
-    }
-
-    bool BuildGraph(GoapNode parent, List<GoapNode> leaves, List<GoapAction> usableActions, Dictionary<string, int> goal)
-    {
-        bool foundPath = false;
-        foreach(GoapAction action in usableActions)
-        {
-            if(action.ActionIsAchievableGiven(parent.state))
-            {
-                // Cria uma cópia dos estados do mundo e aplica os efeitos da ação.
-                Dictionary<string, int> currentState = new Dictionary<string, int>(parent.state);
-                foreach(KeyValuePair<string, int> effect in action.effectsDict)
-                {
-                    if(!currentState.ContainsKey(effect.Key))
-                    {
-                        currentState.Add(effect.Key, effect.Value);
-                    }                    
-                }
-
-                // Cria um novo nó filho com os estados atualizados e o custo acumulado.
-                GoapNode node = new GoapNode(parent, parent.cost + action.cost, currentState, action);
-
-                // Verifica se o objetivo foi alcançado com os estados atuais.
-                if(GoalAchieved(goal, currentState))
-                {
-                    leaves.Add(node);
-                    foundPath = true;
-                }
-                else
-                {
-                    // Cria uma lista de ações restantes excluindo a ação atual.
-                    List<GoapAction> subset = ActionSubset(usableActions, action);
-                    bool found = BuildGraph(node, leaves, subset, goal);
-                    if(found)
-                    {
-                        foundPath = true;
-                    }
-                }
-            }
-        }
-        return foundPath;
-    }
-
-    bool GoalAchieved(Dictionary<string, int> goal, Dictionary<string, int> state)
-    {
-        foreach(KeyValuePair<string, int> g in goal)
-        {
-            if(!state.ContainsKey(g.Key))
-            {
-                return false;
-            }
-        }
-        return true;
-    }
-
-    List<GoapAction> ActionSubset(List<GoapAction> actions, GoapAction removeMe)
-    {
-        List<GoapAction> subset = new List<GoapAction>();
-        foreach(GoapAction a in actions)
-        {
-            if(!a.Equals(removeMe))
-            {
-                subset.Add(a);
-            }
-        }
-        return subset;
     }
 }

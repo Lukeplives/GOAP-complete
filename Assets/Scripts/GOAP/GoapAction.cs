@@ -56,19 +56,22 @@ public abstract class GoapAction : MonoBehaviour
     }
 
     // Método placeholder para verificar se a ação é alcançável.
-    public bool ActionIsAchievable() => true;
+    public virtual bool ActionIsAchievable() => true;
 
     public bool ActionIsAchievableGiven(Dictionary<string, int> conditions)
     {
         foreach (KeyValuePair<string, int> precondition in preconditionsDict)
         {
-            if (!conditions.ContainsKey(precondition.Key))
+            if (!conditions.ContainsKey(precondition.Key) ||
+                conditions[precondition.Key] != precondition.Value)
             {
-                return false; // Retorna falso se alguma pré-condição não for atendida.
+                return false;
             }
         }
-        return true; // Retorna verdadeiro se todas as pré-condições forem atendidas.
+
+        return true;
     }
+
 
     public abstract bool PrePerform(); // Método abstrato para executar ações antes da ação principal.
     public abstract bool PostPerform(); // Método abstrato para executar ações após a ação principal.

@@ -9,6 +9,7 @@ public class ObjectPlacer : MonoBehaviour
     public int PlaceObject(GameObject prefab, Vector3 position)
     {
         GameObject newObject = Instantiate(prefab);
+        Debug.Log("Prefab: " + prefab.name + " | Servico encontrado: " + (newObject.GetComponent<Servico>() != null));
         newObject.transform.position = new Vector3(position.x, 0, position.z);
         placedGameObjects.Add(newObject);
 
