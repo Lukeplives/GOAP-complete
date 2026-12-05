@@ -4,6 +4,7 @@ using UnityEngine;
 public class TurnManager : MonoBehaviour
 {
     public static bool TurnoAliensIniciado { get; private set; }
+    [SerializeField] private GameObject startTurnButton;
 
     private void Awake()
     {
@@ -13,6 +14,7 @@ public class TurnManager : MonoBehaviour
     public void IniciarTurnoAliens()
     {
         TurnoAliensIniciado = true;
+        startTurnButton.SetActive(false);
 
         Debug.Log("Turno dos aliens iniciado!");
     }

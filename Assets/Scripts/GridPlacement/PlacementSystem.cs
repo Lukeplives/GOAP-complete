@@ -11,7 +11,7 @@ public class PlacementSystem : MonoBehaviour
     private ObjectPlacer objectPlacer;
 
 
-    [SerializeField] private GameObject gridVisualization;
+    [SerializeField] private GameObject[] gridVisualization;
 
     private GridData floorData, furnitureData;
 
@@ -51,7 +51,11 @@ public class PlacementSystem : MonoBehaviour
     public void StartPlacement(int ID)
     {
         StopPlacement();
-        gridVisualization.SetActive(true);
+        //gridVisualization.SetActive(true);
+        foreach(GameObject gridVis in gridVisualization)
+        {
+            gridVis.SetActive(true);
+        }
         placementState = new PlacementState(ID, grid, preview, database, floorData, furnitureData, objectPlacer);
         inputManager.OnClicked += PlaceStructure;
         inputManager.OnExit += StopPlacement;
@@ -61,7 +65,11 @@ public class PlacementSystem : MonoBehaviour
     {
         if(placementState != null)
         {
-            gridVisualization.SetActive(false);
+            //gridVisualization.SetActive(false);
+            foreach(GameObject gridVis in gridVisualization)
+            {
+                gridVis.SetActive(false);
+            }
             placementState.EndState();
             inputManager.OnClicked -= PlaceStructure;
             inputManager.OnExit -= StopPlacement; 
@@ -73,7 +81,11 @@ public class PlacementSystem : MonoBehaviour
     public void StartRemoving()
     {
         StopPlacement();
-        gridVisualization.SetActive(true);
+        //gridVisualization.SetActive(true);
+        foreach(GameObject gridVis in gridVisualization)
+        {
+            gridVis.SetActive(true);
+        }
         placementState = new RemovingState(grid, preview, floorData, furnitureData, objectPlacer);
         inputManager.OnClicked += PlaceStructure;
         inputManager.OnExit += StopPlacement;
