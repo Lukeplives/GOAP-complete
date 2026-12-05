@@ -10,8 +10,9 @@ public class PlacementSystem : MonoBehaviour
     [SerializeField] private ObjectsDatabaseSO database;
     private ObjectPlacer objectPlacer;
 
-
+    [SerializeField] private GameObject placementUI;
     [SerializeField] private GameObject[] gridVisualization;
+     private BoxCollider[] gridBounds;
 
     private GridData floorData, furnitureData;
 
@@ -27,6 +28,12 @@ public class PlacementSystem : MonoBehaviour
         objectPlacer = FindFirstObjectByType<ObjectPlacer>();
         floorData = new GridData();
         furnitureData = new();
+
+        gridBounds = new BoxCollider[gridVisualization.Length];
+        for(int i =0; i < gridVisualization.Length; i++)
+        {
+            gridBounds[i] = gridVisualization[i].GetComponent<BoxCollider>();
+        }
 
 
         StopPlacement();
@@ -56,12 +63,12 @@ public class PlacementSystem : MonoBehaviour
         {
             gridVis.SetActive(true);
         }
-        placementState = new PlacementState(ID, grid, preview, database, floorData, furnitureData, objectPlacer);
+        placementState = new PlacementState(ID, grid, preview, database, floorData, furnitureData, objectPlacer, gridBounds);
         inputManager.OnClicked += PlaceStructure;
         inputManager.OnExit += StopPlacement;
     }
 
-    private void StopPlacement()
+    public void StopPlacement()
     {
         if(placementState != null)
         {
@@ -76,6 +83,10 @@ public class PlacementSystem : MonoBehaviour
             lastDetectedPosition = Vector3Int.zero;
             placementState = null;   
         }
+    }
+    public void UiView(bool validity)
+    {
+        placementUI.SetActive(validity);
     }
 
     public void StartRemoving()
@@ -102,9 +113,5 @@ public class PlacementSystem : MonoBehaviour
 
     }
 
-    // private bool CheckPlacementValidity(Vector3Int gridPosition, int selectedObjectIndex)
-    // {
-    //     GridData selectedData = database.objectsData[selectedObjectIndex].ID == 0 ? floorData : furnitureData;
-    //     return selectedData.CanPlaceObjectAt(gridPosition, database.objectsData[selectedObjectIndex].Size);
-    // }
+
 }

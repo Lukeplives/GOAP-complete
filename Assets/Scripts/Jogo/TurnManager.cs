@@ -1,6 +1,5 @@
 
 using System;
-using System.Collections;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
@@ -8,73 +7,98 @@ using UnityEngine;
 public class TurnManager : MonoBehaviour
 {
     public static bool TurnoAliensIniciado { get; private set; }
+    public static bool TurnoAliensEncerrando { get; private set; }
+
+    public static TurnManager Instancia { get; private set; }
+
+    public event Action<int> OnPontosAlterados;
 
     [SerializeField] private GameObject startTurnButton;
-    public event Action<int> OnPontosAlterados;
     [SerializeField] private float duracaoTurno = 60f;
     [SerializeField] private TMP_Text timerText;
 
     [Header("Spawn dos Aliens")]
     [SerializeField] private Alien[] alienPrefabs;
+
     [SerializeField] private Transform[] spawnPoints;
+
+    [SerializeField] private int quantidadeMinima = 3;
+    [SerializeField] private int quantidadeMaxima = 7;
 
     [Header("Embarque")]
     [SerializeField] private Transform pontoEmbarque;
-    public static bool TurnoAliensEncerrando { get; private set; }
 
-    private List<Alien> aliensAtivos = new();
-    private List<Alien> aliensDesativados = new();
+    private readonly List<Alien> aliensDoTurno = new();
+    private readonly List<Alien> aliensDesativados = new();
 
     private float tempoRestante;
+    private bool turnoFinalizando;
 
     public int Pontos { get; private set; }
-    public static TurnManager Instancia { get; private set; }
+
+    private PlacementSystem placementSystem;
 
     private void Awake()
     {
-            Instancia = this;
+        Instancia = this;
+
+        placementSystem = FindFirstObjectByType<PlacementSystem>();
+
         TurnoAliensIniciado = false;
         TurnoAliensEncerrando = false;
+
         Pontos = 0;
     }
+
     private void Update()
     {
-        if (!TurnoAliensIniciado)
-            return;
-
-        tempoRestante -= Time.deltaTime;
-
-        tempoRestante = Mathf.Max(tempoRestante, 0);
-
-        AtualizarTimer();
-
-        if (tempoRestante <= 0)
+        if (TurnoAliensIniciado)
         {
-            FinalizarTempoTurno();
+            tempoRestante -= Time.deltaTime;
+            tempoRestante = Mathf.Max(tempoRestante, 0f);
+
+            AtualizarTimer();
+
+            if (tempoRestante <= 0f)
+                FinalizarTempoTurno();
         }
+
+        // Verifica o embarque independentemente do timer.
+        VerificarFimTurno();
     }
+
     private void AtualizarTimer()
     {
-        int minutos = Mathf.FloorToInt(tempoRestante / 60);
-        int segundos = Mathf.FloorToInt(tempoRestante % 60);
+        int minutos = Mathf.FloorToInt(tempoRestante / 60f);
+        int segundos = Mathf.FloorToInt(tempoRestante % 60f);
 
         timerText.text = $"{minutos:00}:{segundos:00}";
     }
+
     private void FinalizarTempoTurno()
     {
-        TurnoAliensIniciado = false;
+        if (TurnoAliensEncerrando)
+            return;
 
         Debug.Log("Tempo encerrado! Aliens indo para o embarque.");
+
+        TurnoAliensIniciado = false;
 
         IniciarEmbarque();
     }
 
     public void IniciarTurnoAliens()
     {
-        if (TurnoAliensIniciado)
+        if (TurnoAliensIniciado || TurnoAliensEncerrando)
             return;
 
+        placementSystem.StopPlacement();
+        placementSystem.UiView(false);
+
         startTurnButton.SetActive(false);
+
+        turnoFinalizando = false;
+        TurnoAliensEncerrando = false;
 
         InstanciarAliens();
 
@@ -97,7 +121,6 @@ public class TurnManager : MonoBehaviour
 
     private void InstanciarAliens()
     {
-        // Remove os aliens da rodada anterior.
         foreach (Alien alien in aliensDesativados)
         {
             if (alien != null)
@@ -105,61 +128,103 @@ public class TurnManager : MonoBehaviour
         }
 
         aliensDesativados.Clear();
-        aliensAtivos.Clear();
+        aliensDoTurno.Clear();
 
-        for (int i = 0; i < alienPrefabs.Length; i++)
+        if (alienPrefabs.Length == 0 || spawnPoints.Length == 0)
         {
-            if (alienPrefabs[i] == null || spawnPoints.Length == 0)
-                continue;
+            Debug.LogWarning("Não existem prefabs ou pontos de spawn configurados!");
+            return;
+        }
 
-            Transform spawn = spawnPoints[i % spawnPoints.Length];
+        int quantidade = UnityEngine.Random.Range(
+            quantidadeMinima,
+            quantidadeMaxima + 1
+        );
+
+        for (int i = 0; i < quantidade; i++)
+        {
+            // Sorteia uma espécie.
+            int prefabIndex = UnityEngine.Random.Range(0, alienPrefabs.Length);
+
+            // Sorteia um ponto de spawn.
+            int spawnIndex = UnityEngine.Random.Range(0, spawnPoints.Length);
 
             Alien novoAlien = Instantiate(
-                alienPrefabs[i],
-                spawn.position,
-                spawn.rotation
+                alienPrefabs[prefabIndex],
+                spawnPoints[spawnIndex].position,
+                spawnPoints[spawnIndex].rotation
             );
 
-            aliensAtivos.Add(novoAlien);
+            aliensDoTurno.Add(novoAlien);
         }
+
+        Debug.Log($"Foram instanciados {quantidade} aliens neste turno!");
     }
 
     private void IniciarEmbarque()
     {
-        foreach (Alien alien in aliensAtivos)
+        if (TurnoAliensEncerrando)
+            return;
+
+        TurnoAliensEncerrando = true;
+
+        Debug.Log("Iniciando embarque dos aliens!");
+
+        foreach (Alien alien in aliensDoTurno)
         {
-            if (alien != null)
+            if (alien != null && !alien.EmbarqueConcluido)
             {
                 alien.IniciarEmbarque(pontoEmbarque);
             }
         }
 
-        StartCoroutine(AguardarEmbarque());
+        VerificarFimTurno();
     }
 
-    private IEnumerator AguardarEmbarque()
+    public void EncerrarTurnoAliens()
     {
-        while (true)
+        if (TurnoAliensEncerrando || turnoFinalizando)
+            return;
+
+        TurnoAliensIniciado = false;
+
+        IniciarEmbarque();
+    }
+
+    public void EnviarAlienParaEmbarque(Alien alien)
+    {
+        if (alien == null || alien.EstaIndoParaEmbarque)
+            return;
+
+        alien.IrParaEmbarque(pontoEmbarque);
+    }
+
+    private void VerificarFimTurno()
+    {
+        if (turnoFinalizando || aliensDoTurno.Count == 0)
+            return;
+
+        bool todosEmbarcaram = aliensDoTurno.TrueForAll(
+            alien => alien == null || alien.EmbarqueConcluido
+        );
+
+        if (todosEmbarcaram)
         {
-            bool todosChegaram = true;
-
-            foreach (Alien alien in aliensAtivos)
-            {
-                if (alien != null && !alien.EmbarqueConcluido)
-                {
-                    todosChegaram = false;
-                    break;
-                }
-            }
-
-            if (todosChegaram)
-                break;
-
-            yield return null;
+            FinalizarTurnoAliens();
         }
+    }
 
-        // Todos chegaram ao embarque.
-        foreach (Alien alien in aliensAtivos)
+    private void FinalizarTurnoAliens()
+    {
+        if (turnoFinalizando)
+            return;
+
+        turnoFinalizando = true;
+
+        TurnoAliensIniciado = false;
+        TurnoAliensEncerrando = false;
+
+        foreach (Alien alien in aliensDoTurno)
         {
             if (alien != null)
             {
@@ -168,40 +233,11 @@ public class TurnManager : MonoBehaviour
             }
         }
 
-        aliensAtivos.Clear();
+        aliensDoTurno.Clear();
 
-        // Libera o próximo turno do jogador.
         startTurnButton.SetActive(true);
+        placementSystem.UiView(true);
 
-        Debug.Log("Turno dos aliens finalizado!");
-    }
-
-    public void EncerrarTurnoAliens()
-    {
-        if (TurnoAliensEncerrando)
-            return;
-
-        TurnoAliensEncerrando = true;
-
-        Debug.Log("Encerrando turno dos aliens!");
-
-        Alien[] aliens = FindObjectsByType<Alien>(
-            FindObjectsSortMode.None
-        );
-
-        foreach (Alien alien in aliens)
-        {
-            if (alien.gameObject.activeInHierarchy)
-            {
-                alien.IrParaEmbarque(pontoEmbarque);
-            }
-        }
-    }
-    public void EnviarAlienParaEmbarque(Alien alien)
-    {
-        if (alien == null || alien.EstaIndoParaEmbarque)
-            return;
-
-        alien.IrParaEmbarque(pontoEmbarque);
+        Debug.Log("Todos os aliens embarcaram. Turno finalizado!");
     }
 }

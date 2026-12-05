@@ -29,7 +29,13 @@ public class IrParaEmbarque : GoapAction
     {
         Debug.Log($"{gameObject.name} embarcou!");
 
-        // Desativa o alien depois de chegar.
+        Alien alien = GetComponent<Alien>();
+
+        if (alien != null)
+        {
+            alien.ConfirmarEmbarque();
+        }
+
         gameObject.SetActive(false);
 
         return true;

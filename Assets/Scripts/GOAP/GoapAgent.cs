@@ -24,8 +24,6 @@ public class GoapAgent : MonoBehaviour
 
     // Planejador de ações do agente.
     public GoapPlanner planner;
-
-    bool jaAvisouTentativa = false;
     bool jaAvisouExecucao = false;
     bool jaAvisouObjetivo = false;
 
@@ -120,28 +118,9 @@ public class GoapAgent : MonoBehaviour
             return;
         }
 
-        Debug.Log(
-            $"{gameObject.name} | " +
-            $"Ação: {currentAction.actionName} | " +
-            $"Destino: {currentAction.target.name} | " +
-            $"HasPath: {nav.hasPath} | " +
-            $"PathStatus: {nav.pathStatus} | " +
-            $"RemainingDistance: {nav.remainingDistance} | " +
-            $"StoppingDistance: {nav.stoppingDistance}"
-        );
-
         // Debug somente quando existe algum problema no caminho.
         if (nav.pathStatus != NavMeshPathStatus.PathComplete)
         {
-            Debug.LogWarning(
-                $"{gameObject.name} | " +
-                $"Ação: {currentAction.actionName} | " +
-                $"Destino: {currentAction.target.name} | " +
-                $"HasPath: {nav.hasPath} | " +
-                $"PathPending: {nav.pathPending} | " +
-                $"PathStatus: {nav.pathStatus} | " +
-                $"RemainingDistance: {nav.remainingDistance}"
-            );
 
             if (nav.pathStatus == NavMeshPathStatus.PathInvalid ||
                 nav.pathStatus == NavMeshPathStatus.PathPartial)
@@ -200,7 +179,6 @@ public class GoapAgent : MonoBehaviour
                 if (actionQueue != null)
                 {
                     currentGoal = sg.Key;
-                    jaAvisouTentativa = false;
                     jaAvisouObjetivo = false;
                     break;
                 }
