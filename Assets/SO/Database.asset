@@ -18,28 +18,34 @@ MonoBehaviour:
     <Size>k__BackingField: {x: 1, y: 1}
     <Prefab>k__BackingField: {fileID: 6110812961805379389, guid: 58ad56b6f1eeace42ae560643da86cec,
       type: 3}
+    <Preco>k__BackingField: 5
   - <Name>k__BackingField: "po\xE7o de magma"
     <ID>k__BackingField: 1
     <Size>k__BackingField: {x: 2, y: 2}
     <Prefab>k__BackingField: {fileID: 6611836234318247355, guid: de7d81fb5d261c64b84407a5881aa52b,
       type: 3}
+    <Preco>k__BackingField: 15
   - <Name>k__BackingField: Botanica
     <ID>k__BackingField: 2
     <Size>k__BackingField: {x: 2, y: 2}
     <Prefab>k__BackingField: {fileID: 3275423360328993438, guid: 11d399a897be00546a6ec7e5947610af,
       type: 3}
+    <Preco>k__BackingField: 15
   - <Name>k__BackingField: Engrenagem
     <ID>k__BackingField: 3
     <Size>k__BackingField: {x: 3, y: 2}
     <Prefab>k__BackingField: {fileID: 3146435046023200020, guid: c70bba5541956e7418ae661b43c232e4,
       type: 3}
+    <Preco>k__BackingField: 5
   - <Name>k__BackingField: Maquina de venda
     <ID>k__BackingField: 4
     <Size>k__BackingField: {x: 2, y: 1}
     <Prefab>k__BackingField: {fileID: 3146435046023200020, guid: ba92ae379e2e9f14397b8c48284f3176,
       type: 3}
+    <Preco>k__BackingField: 5
   - <Name>k__BackingField: Chuveiro
     <ID>k__BackingField: 5
     <Size>k__BackingField: {x: 2, y: 2}
     <Prefab>k__BackingField: {fileID: 3146435046023200020, guid: 16d7f92d61f5474418063f07d2ddba4f,
       type: 3}
+    <Preco>k__BackingField: 15

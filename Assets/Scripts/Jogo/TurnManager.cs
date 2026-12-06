@@ -12,6 +12,7 @@ public class TurnManager : MonoBehaviour
     public static TurnManager Instancia { get; private set; }
 
     public event Action<int> OnPontosAlterados;
+    public event Action<int> OnDinheiroAlterado;
 
     [SerializeField] private GameObject startTurnButton;
     [SerializeField] private float duracaoTurno = 60f;
@@ -19,7 +20,6 @@ public class TurnManager : MonoBehaviour
 
     [Header("Spawn dos Aliens")]
     [SerializeField] private Alien[] alienPrefabs;
-
     [SerializeField] private Transform[] spawnPoints;
 
     [SerializeField] private int quantidadeMinima = 3;
@@ -35,6 +35,7 @@ public class TurnManager : MonoBehaviour
     private bool turnoFinalizando;
 
     public int Pontos { get; private set; }
+    public int Dinheiro { get; private set; }
 
     private PlacementSystem placementSystem;
 
@@ -48,6 +49,7 @@ public class TurnManager : MonoBehaviour
         TurnoAliensEncerrando = false;
 
         Pontos = 0;
+        Dinheiro = 100;
     }
 
     private void Update()
@@ -63,7 +65,6 @@ public class TurnManager : MonoBehaviour
                 FinalizarTempoTurno();
         }
 
-        // Verifica o embarque independentemente do timer.
         VerificarFimTurno();
     }
 
@@ -119,6 +120,34 @@ public class TurnManager : MonoBehaviour
         Debug.Log($"Pontuação atual: {Pontos}");
     }
 
+    public bool TentarGastarDinheiro(int quantidade)
+    {
+        if (quantidade < 0 || Dinheiro < quantidade)
+            return false;
+
+        Dinheiro -= quantidade;
+
+        OnDinheiroAlterado?.Invoke(Dinheiro);
+
+        Debug.Log($"Dinheiro restante: {Dinheiro}");
+
+        return true;
+    }
+
+    private void ConverterPontosEmDinheiro()
+    {
+        int moedasRecebidas = Pontos;
+
+        Dinheiro += moedasRecebidas;
+
+        Pontos = 0;
+
+        OnDinheiroAlterado?.Invoke(Dinheiro);
+        OnPontosAlterados?.Invoke(Pontos);
+
+        Debug.Log($"Conversão realizada! Moedas recebidas: {moedasRecebidas}. Dinheiro total: {Dinheiro}");
+    }
+
     private void InstanciarAliens()
     {
         foreach (Alien alien in aliensDesativados)
@@ -143,10 +172,7 @@ public class TurnManager : MonoBehaviour
 
         for (int i = 0; i < quantidade; i++)
         {
-            // Sorteia uma espécie.
             int prefabIndex = UnityEngine.Random.Range(0, alienPrefabs.Length);
-
-            // Sorteia um ponto de spawn.
             int spawnIndex = UnityEngine.Random.Range(0, spawnPoints.Length);
 
             Alien novoAlien = Instantiate(
@@ -223,6 +249,9 @@ public class TurnManager : MonoBehaviour
 
         TurnoAliensIniciado = false;
         TurnoAliensEncerrando = false;
+
+        // Converte os pontos em moedas ao finalizar o turno.
+        ConverterPontosEmDinheiro();
 
         foreach (Alien alien in aliensDoTurno)
         {

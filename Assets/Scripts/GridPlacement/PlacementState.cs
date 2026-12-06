@@ -49,20 +49,38 @@ public class PlacementState : IPlacementState
     public void OnAction(Vector3Int gridPosition)
     {
         bool placementValidity = CheckPlacementValidity(gridPosition, selectedObjectIndex);
+
         if (placementValidity == false)
+            return;
+
+        int preco = database.objectsData[selectedObjectIndex].Preco;
+
+        if (!TurnManager.Instancia.TentarGastarDinheiro(preco))
         {
+            Debug.Log("Dinheiro insuficiente para posicionar este objeto!");
             return;
         }
 
         Vector3 cellCenter = grid.GetCellCenterWorld(gridPosition);
-        int index = objectPlacer.PlaceObject(database.objectsData[selectedObjectIndex].Prefab, new Vector3(cellCenter.x, 0, cellCenter.z));
 
-        GridData selectedData = database.objectsData[selectedObjectIndex].ID == 0 ? floorData : furnitureData;
+        int index = objectPlacer.PlaceObject(
+            database.objectsData[selectedObjectIndex].Prefab,
+            new Vector3(cellCenter.x, 0, cellCenter.z)
+        );
 
-        selectedData.AddObjectAt(gridPosition, database.objectsData[selectedObjectIndex].Size,
-        database.objectsData[selectedObjectIndex].ID, index);
+        GridData selectedData = database.objectsData[selectedObjectIndex].ID == 0
+            ? floorData
+            : furnitureData;
+
+        selectedData.AddObjectAt(
+            gridPosition,
+            database.objectsData[selectedObjectIndex].Size,
+            database.objectsData[selectedObjectIndex].ID,
+            index
+        );
 
         Vector3 cursorPosition = grid.CellToWorld(gridPosition);
+
         previewSystem.UpdatePosition(cellCenter, cursorPosition, false);
     }
 

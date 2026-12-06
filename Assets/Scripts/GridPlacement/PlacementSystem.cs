@@ -12,7 +12,12 @@ public class PlacementSystem : MonoBehaviour
 
     [SerializeField] private GameObject placementUI;
     [SerializeField] private GameObject[] gridVisualization;
-     private BoxCollider[] gridBounds;
+
+    [Header("Tooltip de Preço")]
+    [SerializeField] private GameObject painelPreco;
+    [SerializeField] private TMPro.TMP_Text textoPreco;
+
+    private BoxCollider[] gridBounds;
 
     private GridData floorData, furnitureData;
 
@@ -111,6 +116,21 @@ public class PlacementSystem : MonoBehaviour
 
         placementState.OnAction(gridPosition);
 
+    }
+    public void MostrarPreco(int ID)
+    {
+        ObjectData objeto = database.objectsData.Find(data => data.ID == ID);
+
+        if (objeto == null)
+            return;
+
+        textoPreco.text = $"{objeto.Name}\nPreço: {objeto.Preco} moedas";
+        painelPreco.SetActive(true);
+    }
+
+    public void EsconderPreco()
+    {
+        painelPreco.SetActive(false);
     }
 
 
